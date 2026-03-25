@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBot AI - Medical Information Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* =============================================
+           AUTH SECTION (Login / Register)
+        ============================================= */
+        #authSection {
+            /* ✅ CHANGED: was display:none — now flex so it shows on first load */
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a6dcc 0%, #0d4d9c 100%);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-logo i {
+            font-size: 3rem;
+            color: #1a6dcc;
+        }
+
+        .auth-logo h1 {
+            font-size: 1.8rem;
+            color: #0d4d9c;
+            margin-top: 10px;
+        }
+
+        .auth-logo p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #1a6dcc;
+            border-bottom: 3px solid #1a6dcc;
+            margin-bottom: -2px;
+        }
+
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus { border-color: #1a6dcc; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a6dcc, #0d4d9c);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            margin-top: 5px;
+        }
+
+        .submit-btn:hover { opacity: 0.9; }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .auth-message {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .auth-message.success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #4CAF50; }
+        .auth-message.error   { background: #ffebee; color: #c62828; border-left: 4px solid #f44336; }
+
+        /* OTP inputs */
+        .otp-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .otp-inputs input {
+            width: 48px;
+            height: 55px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border 0.3s;
+            padding: 0;
+        }
+
+        .otp-inputs input:focus { border-color: #1a6dcc; }
+
+        .otp-email-hint {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .otp-email-hint span { color: #1a6dcc; font-weight: 600; }
+
+        .resend-row {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #1a6dcc;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: underline;
+        }
+
+        .resend-btn:disabled { color: #999; cursor: not-allowed; text-decoration: none; }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .back-btn:hover { color: #1a6dcc; }
+
+        /* =============================================
+           CHAT SECTION
+        ============================================= */
+        /* ✅ CHANGED: was display:none inline — handled by JS now */
+        #chatSection { display: none; }
+
+        header {
+            background: linear-gradient(135deg, #1a6dcc 0%, #0d4d9c 100%);
+            color: white;
+            padding: 25px 0;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .logo { display: flex; align-items: center; gap: 15px; }
+
+        .logo i {
+            font-size: 2.5rem;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 50%;
+        }
+
+        .logo h1 { font-size: 2rem; font-weight: 700; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.15);
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+
+        .user-info span { font-weight: 600; font-size: 0.95rem; }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,0.35); }
+
+        /* ✅ NEW: Clear chat button */
+        .clear-btn {
+            background: rgba(255, 80, 80, 0.25);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+
+        .clear-btn:hover { background: rgba(255, 80, 80, 0.5); }
+
+        .disclaimer {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .chat-container {
+            display: flex;
+            height: 600px;
+            margin: 30px 0;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .chat-sessions {
+            width: 280px;
+            border-right: 1px solid #e7edf5;
+            background: #fbfdff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .session-head {
+            padding: 14px;
+            border-bottom: 1px solid #e7edf5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .session-head h4 {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #1c3f66;
+        }
+
+        .new-chat-btn {
+            background: #1a6dcc;
+            color: #fff;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .new-chat-btn:hover { background: #0d4d9c; }
+
+        .session-list {
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .session-item {
+            border: 1px solid #e0e8f3;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .session-item:hover {
+            border-color: #c0d7f7;
+            transform: translateY(-1px);
+        }
+
+        .session-item.active {
+            border-color: #6ea7f0;
+            background: #edf5ff;
+        }
+
+        .session-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #29496a;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .session-meta {
+            font-size: 0.75rem;
+            color: #7a8da6;
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .chat-header {
+            background: linear-gradient(to right, #2c80e0, #1a6dcc);
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-title {
+            text-align: left;
+        }
+
+        .active-chat-tag {
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 10px;
+            border-radius: 14px;
+            white-space: nowrap;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 18px;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+
+        .user-message { align-self: flex-end; background-color: #e3f2fd; border-bottom-right-radius: 5px; }
+        .bot-message  { align-self: flex-start; background-color: #f5f7fa; border-bottom-left-radius: 5px; }
+
+        .message.message-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .message-header i { font-size: 1.2rem; }
+        .user-message .message-header i { color: #1a6dcc; }
+        .bot-message .message-header i  { color: #4CAF50; }
+        .message-header span { font-weight: 600; font-size: 0.9rem; }
+
+        /* ✅ NEW: bot content paragraph spacing */
+        .bot-content p { margin-bottom: 6px; }
+        .bot-content ul { margin: 8px 0 8px 20px; }
+        .bot-content li { margin-bottom: 4px; }
+
+        .bot-content.content-reveal p,
+        .bot-content.content-reveal li {
+            animation: contentFadeIn 0.24s ease;
+        }
+
+        .typing-row {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1a6dcc;
+            animation: typingBounce 1s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+        .typewriter-text {
+            white-space: pre-wrap;
+            margin: 0;
+        }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.6; }
+            40% { transform: translateY(-7px); opacity: 1; }
+        }
+
+        @keyframes contentFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .suggestions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+
+        .suggestion-btn {
+            background-color: #e8f4ff;
+            border: 1px solid #b3d7ff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-btn:hover { background-color: #d1e9ff; transform: translateY(-2px); }
+
+        .chat-input-area {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: #f9f9f9;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .chat-input:focus { border-color: #1a6dcc; }
+
+        .send-btn {
+            background-color: #1a6dcc;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover { background-color: #0d4d9c; transform: scale(1.05); }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover { transform: translateY(-5px); }
+        .feature-card i { font-size: 2.5rem; color: #1a6dcc; margin-bottom: 15px; }
+        .feature-card h3 { margin-bottom: 10px; color: #0d4d9c; }
+
+        .warning {
+            background-color: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .warning h3 { color: #ff9800; margin-bottom: 10px; }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .logo-area { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .chat-container { height: 620px; flex-direction: column; }
+            .chat-sessions { width: 100%; max-height: 170px; border-right: none; border-bottom: 1px solid #e7edf5; }
+            .message { max-width: 90%; }
+            .features { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =============================================
+         AUTH SECTION
+    ============================================= -->
+    <div id="authSection">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <i class="fas fa-robot"></i>
+                <h1>MediBot AI</h1>
+                <p>Your Medical Information Assistant</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" id="registerTabBtn" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <div class="auth-message" id="authMessage"></div>
+
+            <!-- LOGIN FORM -->
+            <div class="form-panel active" id="loginPanel">
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="loginEmail" placeholder="your@email.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPassword" placeholder="Enter your password"
+                               onkeyup="if(event.key==='Enter') handleLogin()">
+                    </div>
+                </div>
+                <button class="submit-btn" id="loginBtn" onclick="handleLogin()">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </div>
+
+            <!-- OTP PANEL -->
+            <div class="form-panel" id="otpPanel">
+                <div class="otp-email-hint">
+                    OTP sent to <span id="otpEmailDisplay">your email</span>
+                </div>
+                <p style="text-align:center; color:#666; font-size:0.85rem; margin-bottom:5px;">Enter the 6-digit code</p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-digit" id="otp1" oninput="otpNext(this, 'otp2')" onkeydown="otpBack(event, this, null)">
+                    <input type="text" maxlength="1" class="otp-digit" id="otp2" oninput="otpNext(this, 'otp3')" onkeydown="otpBack(event, this, 'otp1')">
+                    <input type="text" maxlength="1" class="otp-digit" id="otp3" oninput="otpNext(this, 'otp4')" onkeydown="otpBack(event, this, 'otp2')">
+                    <input type="text" maxlength="1" class="otp-digit" id="otp4" oninput="otpNext(this, 'otp5')" onkeydown="otpBack(event, this, 'otp3')">
+                    <input type="text" maxlength="1" class="otp-digit" id="otp5" oninput="otpNext(this, 'otp6')" onkeydown="otpBack(event, this, 'otp4')">
+                    <input type="text" maxlength="1" class="otp-digit" id="otp6" oninput="otpNext(this, null)"   onkeydown="otpBack(event, this, 'otp5')">
+                </div>
+                <button class="submit-btn" id="verifyOtpBtn" onclick="handleVerifyOTP()">
+                    <i class="fas fa-check-circle"></i> Verify OTP
+                </button>
+                <div class="resend-row">
+                    Didn't receive it?
+                    <button class="resend-btn" id="resendBtn" onclick="handleResendOTP()">Resend OTP</button>
+                    <span id="resendTimer" style="display:none; color:#999;"></span>
+                </div>
+                <button class="back-btn" onclick="goBackToAuth()">
+                    ← Back to Login / Register
+                </button>
+            </div>
+
+            <!-- REGISTER FORM -->
+            <div class="form-panel" id="registerPanel">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="registerName" placeholder="Your full name">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="registerEmail" placeholder="your@email.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password <small style="color:#999">(min 6 characters)</small></label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="registerPassword" placeholder="Create a password">
+                    </div>
+                </div>
+                <button class="submit-btn" id="registerBtn" onclick="handleRegister()">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================
+         CHAT SECTION
+    ============================================= -->
+    <div id="chatSection">
+        <header>
+            <div class="container">
+                <div class="logo-area">
+                    <div class="logo">
+                        <i class="fas fa-robot"></i>
+                        <div>
+                            <h1>MediBot AI</h1>
+                            <p>Your AI-Powered Medical Information Assistant</p>
+                        </div>
+                    </div>
+                    <!-- ✅ ADDED: Clear Chat button next to Logout -->
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userNameDisplay">User</span>
+                        <button class="clear-btn" onclick="clearChat()">
+                            <i class="fas fa-trash-alt"></i> Clear Chat
+                        </button>
+                        <button class="logout-btn" onclick="handleLogout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+                <div class="disclaimer">
+                    <p><strong>Important:</strong> MediBot AI is an informational tool only and does not provide medical diagnosis. Always consult a qualified healthcare professional for medical concerns. In case of emergency, contact emergency services immediately.</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="chat-container">
+                <aside class="chat-sessions">
+                    <div class="session-head">
+                        <h4><i class="fas fa-history"></i> Chat History</h4>
+                        <button class="new-chat-btn" onclick="createNewSession()">
+                            <i class="fas fa-plus"></i> New
+                        </button>
+                    </div>
+                    <div class="session-list" id="sessionList"></div>
+                </aside>
+
+                <div class="chat-main">
+                <div class="chat-header">
+                    <div class="chat-header-title">
+                        <i class="fas fa-comment-medical"></i> Describe your symptoms and I'll provide information on home remedies, medications, and doctor recommendations
+                    </div>
+                    <span class="active-chat-tag" id="activeChatTag">Current Chat</span>
+                </div>
+                <!-- ✅ chat messages are rendered by script.js — no hardcoded welcome message here -->
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="userInput"
+                           placeholder="Describe your symptoms here..." onkeyup="handleKeyPress(event)">
+                    <button class="send-btn" onclick="processUserInput()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                </div>
+            </div>
+
+            <div class="warning">
+                <h3><i class="fas fa-exclamation-triangle"></i> Medical Disclaimer</h3>
+                <p>This AI assistant provides preliminary health information only and is NOT a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider.</p>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <i class="fas fa-home"></i>
+                    <h3>Home Remedies</h3>
+                    <p>Get safe, natural home remedy suggestions for common symptoms based on traditional and evidence-based practices.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-pills"></i>
+                    <h3>Medication Info</h3>
+                    <p>Receive information about over-the-counter medications that might help, along with proper usage guidelines.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-user-md"></i>
+                    <h3>Doctor Recommendations</h3>
+                    <p>Get suggestions on when to see a doctor and what type of specialist might be appropriate for your symptoms.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-ambulance"></i>
+                    <h3>Emergency Alerts</h3>
+                    <p>Recognizes severe symptoms that require immediate medical attention and provides emergency guidance.</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="container">
+            <p>MediBot AI - Medical Information Assistant | This tool is for informational purposes only</p>
+            <p>Always consult with a healthcare professional for medical advice | In emergencies, call your local emergency number</p>
+            <p style="margin-top: 15px;">&copy; 2025 MediBot AI. All rights reserved. | <i class="fas fa-shield-alt"></i> Privacy Protected</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
